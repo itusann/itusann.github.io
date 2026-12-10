@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -9,8 +9,13 @@
   :root { --bg: #0f1424; --fg: #e9ecf5; --muted: #a9b0c8; --line: #2a3150; --card: #161c33; --accent: #ffd84d; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--fg); font: 400 1rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
-         padding: 40px max(16px, env(safe-area-inset-left, 0px)) 56px; }
+         padding: 32px max(16px, env(safe-area-inset-left, 0px)) 56px; }
   main { max-width: 640px; margin: 0 auto; display: grid; gap: 24px; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; }
+  nav button { font: 600 0.9rem/1 system-ui, sans-serif; color: var(--fg); background: none; border: 1px solid var(--line);
+               border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+  nav button:hover, nav button:focus-visible { border-color: var(--accent); outline: none; }
+  nav button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #1d2747; }
   h1 { font: 900 clamp(2rem, 6vw, 2.8rem)/1.1 system-ui, sans-serif; margin: 0; color: var(--accent); }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; display: grid; gap: 10px; }
   h2 { margin: 0; font: 800 1.35rem/1.25 system-ui, sans-serif; }
@@ -22,20 +27,52 @@
 </head>
 <body>
 <main>
+  <nav aria-label="Language">
+    <button data-l="tr">Türkçe</button><button data-l="en">English</button><button data-l="es">Español</button><button data-l="pt">Português</button><button data-l="id">Bahasa Indonesia</button><button data-l="ru">Русский</button><button data-l="de">Deutsch</button>
+  </nav>
+
   <h1>Cumba Studio</h1>
-  <p>Bağımsız mobil oyunlar. / Independent mobile games.</p>
+  <p id="tagline"></p>
 
   <section class="card">
     <h2>Balkon Balkon: Sling Jump</h2>
-    <p>Sapanı ger, bırak, balkona kon! Ortayı tuttur, komboyu büyüt, rekorunu kır.</p>
-    <p>Pull, aim, release! Land on balconies, nail the center, grow your combo.</p>
+    <p id="desc"></p>
     <div class="links">
       <a href="https://play.google.com/store/apps/details?id=com.itusann.balkonbalkon">Google Play</a>
-      <a href="gizlilik-politikasi.html">Gizlilik politikası / Privacy policy</a>
+      <a id="privacy" href="gizlilik-politikasi.html"></a>
     </div>
   </section>
 
-  <footer>İletişim / Contact: <a href="mailto:i.tusann@gmail.com">i.tusann@gmail.com</a></footer>
+  <footer><span id="contact"></span> <a href="mailto:i.tusann@gmail.com">i.tusann@gmail.com</a></footer>
 </main>
+<script>
+  // 7 dil; secim adreste (#de) ve tarayicida saklanir, yoksa tarayicinin dili, o da yoksa Ingilizce
+  var T = {
+    tr: ['Bağımsız mobil oyunlar.', 'Sapanı ger, bırak, balkona kon! Ortayı tuttur, komboyu büyüt, rekorunu kır.', 'Gizlilik politikası', 'İletişim:'],
+    en: ['Independent mobile games.', 'Pull, aim, release! Land on balconies, nail the center, grow your combo.', 'Privacy policy', 'Contact:'],
+    es: ['Juegos móviles independientes.', '¡Tensa, apunta y suelta! Aterriza en los balcones y haz crecer tu combo.', 'Política de privacidad', 'Contacto:'],
+    pt: ['Jogos para celular independentes.', 'Puxe, mire e solte! Pouse nas sacadas, acerte o centro e aumente o combo.', 'Política de Privacidade', 'Contato:'],
+    id: ['Game seluler independen.', 'Tarik, bidik, lepas! Mendarat di balkon, kena tengahnya, naikkan kombo.', 'Kebijakan Privasi', 'Kontak:'],
+    ru: ['Независимые мобильные игры.', 'Натяни, прицелься, отпусти! Прыгай по балконам и собирай комбо.', 'Политика конфиденциальности', 'Контакты:'],
+    de: ['Unabhängige Handyspiele.', 'Spannen, zielen, loslassen! Lande auf Balkonen, triff die Mitte, hol dir Combos.', 'Datenschutzerklärung', 'Kontakt:']
+  };
+  function setLang(l) {
+    var t = T[l];
+    document.documentElement.lang = l;
+    document.getElementById('tagline').textContent = t[0];
+    document.getElementById('desc').textContent = t[1];
+    var a = document.getElementById('privacy'); a.textContent = t[2]; a.href = 'gizlilik-politikasi.html#' + l;
+    document.getElementById('contact').textContent = t[3];
+    document.querySelectorAll('nav button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.l === l ? 'true' : 'false'); });
+    try { localStorage.setItem('lang', l); } catch (e) {}
+  }
+  document.querySelectorAll('nav button').forEach(function (b) {
+    b.addEventListener('click', function () { history.replaceState(null, '', '#' + b.dataset.l); setLang(b.dataset.l); });
+  });
+  var start = location.hash.slice(1);
+  if (!T[start]) { try { start = localStorage.getItem('lang'); } catch (e) {} }
+  if (!T[start]) { start = (navigator.language || 'en').slice(0, 2).toLowerCase(); }
+  setLang(T[start] ? start : 'en');
+</script>
 </body>
 </html>
