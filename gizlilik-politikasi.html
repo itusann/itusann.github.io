@@ -465,7 +465,7 @@
         if (a) a.setAttribute('aria-current', c === h ? 'true' : 'false');
       });
       document.documentElement.lang = h;
-      window.scrollTo(0, 0);
+      setTimeout(function () { window.scrollTo(0, 0); }, 0);   // dil secici gorunur kalsin (tarayici #dil'e kaydirmasin)
     }
     window.addEventListener('hashchange', pick);
     pick();
